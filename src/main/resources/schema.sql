@@ -1,14 +1,12 @@
 CREATE OR REPLACE FUNCTION set_updated_at()
-       RETURNS TRIGGER
-       LANGUAGE plpgsql
-       AS $func$
-       BEGIN
-       NEW.updated_at = CURRENT_TIMESTAMP;
-                      RETURN NEW;
+RETURNS TRIGGER AS $func$
+BEGIN
+    NEW.updated_at = CURRENT_TIMESTAMP;
+RETURN NEW;
 END;
-$func$@@
+$func$ LANGUAGE plpgsql@@
 
-CREATE TABLE trips (
+CREATE TABLE IF NOT EXISTS trips (
                        trip_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                        trip_name VARCHAR(100) NOT NULL,
                        destination VARCHAR(100),
@@ -59,12 +57,13 @@ CREATE TABLE events (
                                                   'OTHER'
                                 )),
 
-                        CONSTRAINT chk_events_dates
+                        CONSTRAINT chk_trips_dates
                             CHECK (
-                                end_date IS NULL
-                                    OR start_date IS NULL
-                                    OR end_date >= start_date
+                                return_date IS NULL
+                                    OR departure_date IS NULL
+                                    OR return_date >= departure_date
                                 )
+)@@
 );
 
 CREATE TABLE trip_events (
